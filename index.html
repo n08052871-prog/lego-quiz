@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEGO Robotics Kids — викторина WeDo 2.0 для детей 7–10 лет</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h1><span class="brick-dot"></span> LEGO Robotics Kids <span class="brick-dot"></span></h1>
+  <p>Викторина по LEGO Education WeDo 2.0 для детей 7–10 лет · 30 вопросов</p>
+</header>
+
+<main>
+
+  <!-- ===== 1. Регистрация ===== -->
+  <div class="reg-card" id="regScreen">
+    <h2>Регистрация</h2>
+    <p>Представься, юный инженер — и вперёд, к вопросам!</p>
+    <label for="regName">Имя и фамилия</label>
+    <input id="regName" type="text" placeholder="Например: Миша Смирнов">
+    <label for="regAge">Возраст</label>
+    <select id="regAge">
+      <option value="7">7 лет</option>
+      <option value="8">8 лет</option>
+      <option value="9">9 лет</option>
+      <option value="10">10 лет</option>
+    </select>
+    <label for="regGroup">Группа / день занятий</label>
+    <select id="regGroup">
+      <option>Вторник, 16:00</option>
+      <option>Четверг, 16:00</option>
+      <option>Суббота, 11:00</option>
+      <option>Не занимаюсь в кружке</option>
+    </select>
+    <div class="reg-error" id="regError">Пожалуйста, напиши имя — минимум 2 буквы.</div>
+    <button class="btn" onclick="register()">Начать викторину! 🧱</button>
+  </div>
+
+  <!-- ===== 2. Викторина ===== -->
+  <div class="quiz-card" id="quizScreen">
+    <div class="quiz-user" id="quizUser"></div>
+    <div class="progress-bar"><div class="progress-fill" id="bar"></div></div>
+    <div class="qnum" id="qnum"></div>
+    <div class="question" id="question"></div>
+    <div id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next" id="nextBtn" onclick="nextQuestion()">Следующий вопрос →</button>
+  </div>
+
+  <!-- ===== 3. Результат ===== -->
+  <div class="result" id="resultScreen">
+    <div class="medal" id="medal"></div>
+    <h2 id="resultTitle"></h2>
+    <div class="score" id="score"></div>
+    <p class="result-text" id="resultText"></p>
+    <button class="btn btn-blue" id="sendBtn" onclick="sendToTeacher()">📨 Отправить педагогу</button>
+    <button class="btn btn-outline" onclick="downloadReport()">⬇️ Скачать отчёт (запасной вариант)</button>
+    <div class="send-status" id="sendStatus"></div>
+    <div class="mistakes" id="mistakes">
+      <h3>Вопросы, где были ошибки:</h3>
+      <div id="mistakeList"></div>
+    </div>
+    <button class="btn" onclick="location.reload()">Пройти ещё раз!</button>
+  </div>
+
+</main>
+
+<footer>
+  LEGO Robotics Kids © 2026 · LEGO и WeDo — торговые марки LEGO Group
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
