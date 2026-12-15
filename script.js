@@ -1,9 +1,9 @@
-/* ===== НАСТРОЙКИ ОТПРАВКИ ПЕДАГОГУ =====
-   1. Создайте бота у @BotFather в Telegram, получите токен.
-   2. Узнайте свой chat_id (например, через бота @userinfobot).
-   3. Вставьте их ниже — и результаты будут приходить вам в чат. */
-const TELEGRAM_TOKEN = "ВСТАВЬТЕ_ТОКЕН_БОТА";
-const TELEGRAM_CHAT_ID = "ВСТАВЬТЕ_CHAT_ID";
+/* ===== НАСТРОЙКА ОТПРАВКИ НА ПОЧТУ =====
+   1. Впишите ниже почту педагога.
+   2. При ПЕРВОЙ отправке на эту почту придёт письмо от FormSubmit —
+      педагог должен один раз нажать в нём кнопку Activate.
+   3. После этого все результаты будут приходить автоматически. */
+const TEACHER_EMAIL = "ПОЧТА_ПЕДАГОГА@example.ru";
 
 const student = { name: "", age: "", group: "" };
 
@@ -250,9 +250,12 @@ function showResult() {
       list.appendChild(div);
     });
   }
+
+  // Автоматически отправляем результат педагогу
+  sendToTeacher();
 }
 
-/* ===== Отправка педагогу ===== */
+/* ===== Отчёт ===== */
 function buildReport() {
   const date = new Date().toLocaleString('ru-RU');
   let lines = mistakeLog.map(i => `${i + 1}. ${questions[i].q}`);
@@ -277,41 +280,56 @@ function downloadReport() {
   URL.revokeObjectURL(link.href);
 }
 
+/* ===== Автоотправка на почту педагогу ===== */
 async function sendToTeacher() {
   const status = document.getElementById('sendStatus');
   const btn = document.getElementById('sendBtn');
-  btn.disabled = true;
-  btn.textContent = 'Отправляю...';
 
-  if (TELEGRAM_TOKEN === "ВСТАВЬТЕ_ТОКЕН_БОТА" || TELEGRAM_CHAT_ID === "ВСТАВЬТЕ_CHAT_ID") {
-    status.className = 'send-status fail';
-    status.textContent = '⚠️ Педагогу не отправлено: вставьте токен бота и chat_id в начало файла script.js. Пока можно скачать отчёт кнопкой ниже.';
-    btn.disabled = false;
-    btn.textContent = '📨 Отправить педагогу ещё раз';
+  if (TEACHER_EMAIL === "ПОЧТА_ПЕДАГОГА@example.ru") {
+    if (status) {
+      status.className = 'send-status fail';
+      status.textContent = '⚠️ Отправка не настроена: впишите почту педагога в начало файла script.js.';
+    }
     return;
   }
 
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Отправляю...';
+  }
+  if (status) {
+    status.className = 'send-status';
+    status.textContent = 'Отправляю результат педагогу...';
+  }
+
   try {
-    const response = await fetch(
-      `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: TELEGRAM_CHAT_ID, text: buildReport() })
-      }
-    );
+    const response = await fetch(`https://formsubmit.co/ajax/${TEACHER_EMAIL}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: `Результат викторины WeDo 2.0: ${student.name}`,
+        _captcha: 'false',
+        'Отчёт': buildReport()
+      })
+    });
     const data = await response.json();
-    if (data.ok) {
-      status.className = 'send-status ok';
-      status.textContent = '✅ Готово! Результат отправлен педагогу.';
-      btn.textContent = 'Отправлено ✔';
+    if (data.success === 'true' || data.success === true) {
+      if (status) {
+        status.className = 'send-status ok';
+        status.textContent = '✅ Результат отправлен педагогу на почту!';
+      }
+      if (btn) btn.textContent = 'Отправлено ✔';
     } else {
-      throw new Error('Telegram error');
+      throw new Error('Ошибка отправки');
     }
   } catch (e) {
-    status.className = 'send-status fail';
-    status.textContent = '⚠️ Не получилось отправить. Скачайте отчёт кнопкой ниже и передайте педагогу.';
-    btn.disabled = false;
-    btn.textContent = '📨 Отправить педагогу ещё раз';
+    if (status) {
+      status.className = 'send-status fail';
+      status.textContent = '⚠️ Не получилось отправить. Скачайте отчёт кнопкой ниже и передайте педагогу.';
+    }
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = '📨 Отправить ещё раз';
+    }
   }
 }
