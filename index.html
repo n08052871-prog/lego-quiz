@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LEGO Robotics Kids — викторина WeDo 2.0 для детей 7–10 лет</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEGO Robotics Kids — викторина WeDo 2.0 для детей 7–10 лет</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
@@ -56,9 +56,9 @@
     <h2 id="resultTitle"></h2>
     <div class="score" id="score"></div>
     <p class="result-text" id="resultText"></p>
-    <button class="btn btn-blue" id="sendBtn" onclick="submitResultToTeacher()">📨 Отправить педагогу</button>
-    <button class="btn btn-outline" onclick="downloadReport()">⬇️ Скачать отчёт (запасной вариант)</button>
     <div class="send-status" id="sendStatus"></div>
+    <button class="btn btn-blue" id="sendBtn" onclick="sendToTeacher()">📨 Отправить педагогу</button>
+    <button class="btn btn-outline" onclick="downloadReport()">⬇️ Скачать отчёт (запасной вариант)</button>
     <div class="mistakes" id="mistakes">
       <h3>Вопросы, где были ошибки:</h3>
       <div id="mistakeList"></div>
