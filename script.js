@@ -1,9 +1,8 @@
-/* ===== НАСТРОЙКА ОТПРАВКИ НА ПОЧТУ =====
-   1. Впишите ниже почту педагога.
-   2. При ПЕРВОЙ отправке на эту почту придёт письмо от FormSubmit —
-      педагог должен один раз нажать в нём кнопку Activate.
-   3. После этого все результаты будут приходить автоматически. */
-const TEACHER_EMAIL = "parygina.olga.anatolevna@mail.ru";
+/* ===== НАСТРОЙКА ОТПРАВКИ НА ПОЧТУ (Web3Forms) =====
+   Ключ получен, отправка настроена. Если захотите сменить почту педагога —
+   просто отредактируйте TEACHER_EMAIL ниже. */
+const WEB3FORMS_KEY  = "74536c26-db5a-4c1f-85f7-64704110bc22";
+const TEACHER_EMAIL  = "parygina.olga.anatolevna@mail.ru";
 
 const student = { name: "", age: "", group: "" };
 
@@ -280,14 +279,14 @@ function downloadReport() {
   URL.revokeObjectURL(link.href);
 }
 
-/* ===== Отправка на почту педагогу через FormSubmit ===== */
+/* ===== Отправка на почту педагогу через Web3Forms ===== */
 async function sendToTeacher() {
   const status = document.getElementById('sendStatus');
   const btn = document.getElementById('sendBtn');
 
-  if (TEACHER_EMAIL === "ПОЧТА_ПЕДАГОГА@example.ru") {
+  if (WEB3FORMS_KEY === "ВСТАВЬТЕ_КЛЮЧ_СЮДА" || !WEB3FORMS_KEY) {
     status.className = 'send-status fail';
-    status.textContent = '⚠️ Отправка не настроена: впишите почту педагога в начало файла script.js.';
+    status.textContent = '⚠️ Отправка не настроена: получите ключ на web3forms.com и вставьте его в начало файла script.js.';
     return;
   }
 
@@ -297,22 +296,24 @@ async function sendToTeacher() {
   status.textContent = 'Отправляю результат педагогу...';
 
   try {
-    const response = await fetch(`https://formsubmit.co/ajax/${TEACHER_EMAIL}`, {
+    const response = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({
-        _subject: `Результат викторины WeDo 2.0: ${student.name}`,
-        _captcha: 'false',
-        'Отчёт': buildReport()
+        access_key: WEB3FORMS_KEY,
+        subject: `Результат викторины WeDo 2.0: ${student.name}`,
+        from_name: 'Викторина WeDo 2.0',
+        replyto: TEACHER_EMAIL,
+        message: buildReport()
       })
     });
     const data = await response.json();
-    if (data.success === 'true' || data.success === true) {
+    if (data.success) {
       status.className = 'send-status ok';
       status.textContent = '✅ Результат отправлен педагогу на почту!';
       btn.textContent = 'Отправлено ✔';
     } else {
-      throw new Error('Ошибка отправки');
+      throw new Error(data.message || 'Ошибка отправки');
     }
   } catch (e) {
     status.className = 'send-status fail';
