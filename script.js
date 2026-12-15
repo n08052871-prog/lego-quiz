@@ -3,7 +3,7 @@
    2. При ПЕРВОЙ отправке на эту почту придёт письмо от FormSubmit —
       педагог должен один раз нажать в нём кнопку Activate.
    3. После этого все результаты будут приходить автоматически. */
-const TEACHER_EMAIL = "ПОЧТА_ПЕДАГОГА@example.ru";
+const TEACHER_EMAIL = "parygina.olga.anatolevna@mail.ru";
 
 const student = { name: "", age: "", group: "" };
 
